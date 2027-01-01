@@ -1,0 +1,51 @@
+# Bimanual SO-101 handoff environment
+# Use Python 3.12. Primary hardware platform: Ubuntu, x86_64.
+# Based on the recorded working LeRobot commit and PyTorch 2.11.0.
+# This is a shared setup specification, not a full export of the laptop venv.
+# torchvision and TorchCodec are pinned to compatible releases; their exact
+# previously installed versions were not recorded.
+#
+# Prerequisites outside pip: Git, Python's venv module, and FFmpeg.
+# RealSense USB permissions/udev rules and the Viewer are system setup items.
+#
+# SETUP (run in the repository folder containing this file):
+#   python3.12 -m venv .venv
+#   source .venv/bin/activate
+#   python -m pip install --upgrade pip
+#
+# Install ONE PyTorch option before installing this file:
+#
+# CPU (matches the laptop's recorded PyTorch build):
+#   python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0 torchcodec==0.11.1
+#
+# NVIDIA GPU (requires a driver supporting CUDA 12.8):
+#   python -m pip install --index-url https://download.pytorch.org/whl/cu128 torch==2.11.0 torchvision==0.26.0
+#   python -m pip install --index-url https://download.pytorch.org/whl/cpu torchcodec==0.11.1
+# TorchCodec uses CPU video decoding in both options.
+#
+# Then:
+#   python -m pip install -r requirements.txt
+#   python -m pip check
+#
+# Windows PowerShell: create the venv with `py -3.12 -m venv .venv`,
+# then activate with `.\.venv\Scripts\Activate.ps1`.
+# Hardware ports and camera/USB setup vary by computer.
+#
+# Keep these pins free of +cpu/+cu128 suffixes so either preinstalled build
+# satisfies them. Installing this file alone uses pip's default wheel sources.
+torch==2.11.0
+torchvision==0.26.0
+torchcodec==0.11.1
+
+# LeRobot supplies its own constrained NumPy, headless OpenCV, PySerial,
+# Feetech SDK, dataset/video, visualization, and training dependencies.
+# intelrealsense adds the platform-appropriate RealSense Python binding.
+# ACT is included in LeRobot; no separate ACT package is required.
+# Pin the source commit so every machine gets the same LeRobot APIs, without
+# needing the original laptop's ../lerobot checkout or absolute paths.
+lerobot[feetech,core_scripts,training,intelrealsense] @ git+https://github.com/huggingface/lerobot.git@89236ea0f4f81a81ca566081e20dd1ff5f823cbe
+
+# Project scripts, configs, and datasets must be shared separately.
+# Reuse the project calibration files only with the matching physical arms.
+# MuJoCo and an RL algorithm are not part of this recorded working stack;
+# add them when the project's simulation/training implementation is chosen.
